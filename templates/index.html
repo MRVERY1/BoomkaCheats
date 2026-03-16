@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BoomKa.QE | NEXT-GEN FREE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;500;800&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #050505; color: #ececec; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        .gaming-font { font-family: 'Orbitron', sans-serif; }
+        .neon-glow { box-shadow: 0 0 25px rgba(139, 92, 246, 0.5); }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .notification { animation: slideIn 0.3s ease-out; }
+    </style>
+</head>
+<body class="min-h-screen bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-violet-900/20 via-black to-black">
+
+    <div id="notification-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3 w-72"></div>
+
+    <nav class="flex justify-between items-center px-10 py-8 max-w-7xl mx-auto">
+        <div class="gaming-font text-2xl font-black tracking-tighter">
+            BOOMKA<span class="text-violet-500">.QE</span>
+        </div>
+        <div class="flex items-center gap-4">
+            <span class="relative flex h-3 w-3">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+            </span>
+            <span class="text-green-500 font-bold text-xs uppercase tracking-widest">{{ data.status }}</span>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-8 pt-12 text-center pb-20">
+        <div class="inline-block bg-violet-600/10 border border-violet-500/50 text-violet-400 text-[10px] font-black px-6 py-1 rounded-full uppercase mb-6 tracking-[0.2em]">
+            Public Community Version
+        </div>
+        
+        <h1 class="gaming-font text-6xl md:text-8xl font-black mb-8 italic tracking-tighter uppercase">
+            Free <span class="text-violet-500">Loader</span>
+        </h1>
+
+        <div class="flex flex-col items-center gap-4 mb-20">
+            <a href="/download" class="neon-glow bg-violet-600 hover:bg-violet-500 text-white px-16 py-6 rounded-sm font-black uppercase tracking-[0.2em] transition-all transform hover:scale-105 active:scale-95">
+                Скачать бесплатно
+            </a>
+            <div class="flex gap-4 text-[10px] text-gray-600 uppercase tracking-widest font-bold">
+                <span>Size: 1.0 KB</span>
+                <span>•</span>
+                <span>Type: External</span>
+            </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8 items-start">
+            
+            <div class="space-y-4">
+                <div class="bg-white/5 border border-white/10 p-6 rounded text-left backdrop-blur-sm">
+                    <div class="text-[10px] text-gray-500 uppercase font-bold mb-2">Users Online</div>
+                    <div class="gaming-font text-3xl text-violet-400">{{ data.users_online }}</div>
+                </div>
+                <div class="bg-white/5 border border-white/10 p-6 rounded text-left backdrop-blur-sm">
+                    <div class="text-[10px] text-gray-500 uppercase font-bold mb-2">Developer</div>
+                    <div class="gaming-font text-3xl text-white">{{ data.dev }}</div>
+                </div>
+            </div>
+
+            <div class="md:col-span-2 bg-[#080808] border border-gray-800 rounded overflow-hidden flex flex-col shadow-2xl">
+                <div class="bg-white/5 p-4 border-b border-gray-800 text-left font-bold text-[10px] uppercase tracking-widest gaming-font flex justify-between">
+                    <span>Live Shoutbox</span>
+                    <span class="text-violet-500">Online</span>
+                </div>
+                
+                <div id="chat-box" class="h-80 overflow-y-auto p-4 text-left space-y-4 text-sm scrollbar-hide bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]">
+                    {% for msg in messages %}
+                    <div class="border-l-2 {% if msg.role == 'admin' %}border-red-600 bg-red-900/5{% else %}border-violet-500/20{% endif %} pl-4 py-1">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-[9px] text-gray-600 font-mono">{{ msg.time }}</span>
+                            <span class="{% if msg.role == 'admin' %}text-red-500 font-black{% else %}text-violet-400 font-bold{% endif %} uppercase text-[11px] tracking-tighter">
+                                {{ msg.user }}
+                            </span>
+                        </div>
+                        <div class="{% if msg.role == 'admin' %}text-white font-medium{% else %}text-gray-400{% endif %} leading-relaxed">
+                            {{ msg.text }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="p-4 border-t border-gray-900 flex gap-2 bg-black/50">
+                    <input id="chat-input" type="text" placeholder="Написать в чат..." class="flex-1 bg-black/50 border border-gray-800 p-3 text-xs focus:outline-none focus:border-violet-500 transition-colors">
+                    <button onclick="sendMessage()" class="bg-violet-600 hover:bg-violet-500 px-8 py-3 text-xs font-black uppercase transition-all">Отправить</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Функция отправки сообщения
+        async function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const text = input.value;
+            if (!text) return;
+
+            const response = await fetch('/send_message', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ 
+                    username: 'User_' + Math.floor(Math.random()*999), 
+                    text: text 
+                })
+            });
+            if (response.ok) { input.value = ''; location.reload(); }
+        }
+
+        // Система фейк-уведомлений о скачивании
+        function createNotification() {
+            const container = document.getElementById('notification-container');
+            const randomId = Math.floor(Math.random() * 9999);
+            const user = "user_" + randomId;
+            
+            const toast = document.createElement('div');
+            toast.className = "notification bg-[#0a0a0a] border-l-4 border-green-500 p-4 shadow-2xl flex flex-col rounded-r border border-white/5";
+            toast.innerHTML = `
+                <div class="flex justify-between items-center mb-1">
+                    <span class="text-[9px] text-green-500 font-black uppercase tracking-widest">Success Download</span>
+                    <span class="text-[9px] text-gray-600 font-mono">${new Date().toLocaleTimeString()}</span>
+                </div>
+                <div class="text-xs text-gray-400">Пользователь <span class="text-white font-bold">${user}</span> получил доступ</div>
+            `;
+            
+            container.appendChild(toast);
+
+            // Удаление через 3.5 секунды
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                toast.style.transition = 'all 0.5s ease';
+                setTimeout(() => toast.remove(), 500);
+            }, 3500);
+        }
+
+        // Запуск уведомлений каждую секунду
+        setInterval(createNotification, 1000);
+
+        // Авто-прокрутка чата вниз
+        const chatBox = document.getElementById('chat-box');
+        chatBox.scrollTop = chatBox.scrollHeight;
+    </script>
+</body>
+</html>
